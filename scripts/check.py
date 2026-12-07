@@ -72,8 +72,13 @@ def check(base):
     results.append(("hreflang", "통과" if len(hreflang) > 1 else "미흡",
                     ",".join(hreflang) or "없음"))
 
-    ld = re.findall(r'application/ld\+json', html)
-    types = re.findall(r'"@type"\s*:\s*"([^"]+)"', html)
+    ld_blocks = re.findall(
+        r'<script[^>]+type="application/ld\+json"[^>]*>(.*?)</script>',
+        html, re.I | re.S)
+    ld = ld_blocks
+    types = []
+    for block in ld_blocks:
+        types += re.findall(r'"@type"\s*:\s*"([^"]+)"', block)
     results.append(("JSON-LD", "통과" if ld else "없음",
                     f"{len(ld)}개, 타입: {','.join(sorted(set(types))) or '확인 못 함'}"))
 
