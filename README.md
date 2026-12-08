@@ -14,8 +14,9 @@
 2. llms.txt (언어별 섹션 포함)
 3. 구조화 데이터 JSON-LD
 4. 제목 구조(h1)와 첫 화면 텍스트
-5. 메타 title·description
-6. robots.txt의 AI 크롤러 정책
+5. 메타 title·description, og:title·og:description(카카오톡·네이버 미리보기)
+6. robots.txt의 AI 크롤러 정책 — 크롤러별 「허용/차단/명시 없음」
+7. html lang·hreflang (단일 언어 사이트는 「해당 없음」)
 
 ## 출력 예시 (익명 사례)
 기본 SEO는 잘 되어 있던 7개 언어 사이트를 점검한 결과:
@@ -51,19 +52,45 @@
 ❌ llms.txt: 없음 (응답 404)
 ✅ robots.txt: 통과
 
-🛠 이렇게 고치는 건 어때요? (우선순위순)
+🛠 이렇게 고치는 건 어때요?
 1. title 태그 추가
    예: <title>회사명 | 핵심 사업 한 줄</title>
 2. llms.txt 추가 (AI 에이전트용 입구)
    예: # 회사명
-       > 한 줄 소개
-       - 주요 사업: ...
+   > 한 줄 소개
+   - 주요 사업: ...
+
+👀 직접 확인이 필요한 항목
+- AI 고지(첫 화면): AI 고지 문구는 자동으로 못 찾았습니다. 필요 여부는 법률 판단이라 직접 확인하세요.
 ```
 
-패치를 적용한 뒤 다시 점검하면 전 항목 통과까지 확인할 수 있습니다. 실제로 7개 언어 사이트 사례는 패치 적용 후 11개 항목 전부 통과했습니다.
+자동으로 판단할 수 없는 항목(AI 고지 등)은 고칠 목록에 넣지 않고 「직접 확인」으로 따로 안내합니다. 패치를 적용한 뒤 같은 명령으로 다시 점검해 결과를 비교하세요. 실제 실행 결과 예시는 [`examples/example.com.txt`](examples/example.com.txt)에 있습니다.
 
 ## 사용법
-에이전트에게 사이트 URL과 함께 "kr-ai-notice-geo-fix로 점검해줘"라고 말하세요.
+
+Quick Start (Python 3.8+, 표준 라이브러리만 사용):
+
+```bash
+git clone https://github.com/CUTEKOREA/kr-ai-notice-geo-fix && cd kr-ai-notice-geo-fix && python3 scripts/check.py --pretty https://example.com
+```
+
+에이전트(Claude Code 등)에서 쓸 때는 사이트 URL과 함께 "kr-ai-notice-geo-fix로 점검해줘"라고 말하세요.
+
+옵션:
+- `--pretty`: 메신저에 붙여넣기 좋은 카드 형식으로 출력
+- `--no-browser-ua`: 브라우저 UA 재시도 끄기 (아래 참고)
+
+### 접속 방식 (User-Agent)
+처음에는 `kr-ai-notice-geo-fix/0.3`이라는 도구 이름으로 접속합니다. 사이트가 접속을 끊거나 403·406·429로 막으면 일반 브라우저(Chrome) User-Agent로 **한 번 더** 접속합니다. 봇 차단 때문에 점검 자체가 안 되는 경우를 줄이려는 것이지만, 사이트 운영자의 차단 의사를 우회하는 동작이기도 합니다. 내 사이트가 아니거나 원치 않으면 `--no-browser-ua`로 끄세요.
+
+### 안전장치
+- http/https 주소만 점검합니다.
+- 사설망·루프백·링크로컬 등 내부 주소로 해석되는 호스트는 점검하지 않습니다(리다이렉트 포함).
+
+### 테스트
+```bash
+python3 -m unittest discover -s tests
+```
 
 ## 원칙
 - 법률 자문을 하지 않습니다. 고지 필요 여부는 「확인 못 함」으로 남깁니다.
