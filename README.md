@@ -6,6 +6,10 @@
 
 Traditional SEO focused on Google’s crawlers; now it also matters whether Korean-language AI summaries and agents can read and understand your site. Give this skill a site URL, and it checks AI-use notices, llms.txt, structured data, and multilingual entry points, then generates copyable patches for anything missing. It does not stop at a score.
 
+![Terminal output for example.com: 16 checks, fixes with copy-paste examples, and items to check by hand](assets/demo.png)
+
+Unedited run on https://example.com, shortened in the middle. Full text: [`examples/example.com.txt`](examples/example.com.txt).
+
 ## Who it's for
 
 - Solo developers and small teams running Korean services
